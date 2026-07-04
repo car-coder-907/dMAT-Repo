@@ -34,9 +34,9 @@ export default function ResourcesPage() {
             <p className="muted">Open <code>lib/content.js</code> to add lessons, course modules, quiz sets, prices, and video embed URLs.</p>
           </div>
           <div className="card">
-            <span className="eyebrow">Video hosting</span>
-            <h3>Replace placeholders</h3>
-            <p className="muted">Use YouTube/Vimeo for previews. Use VdoCipher, Bunny Stream, Mux, or Cloudflare Stream for paid videos with stronger access controls.</p>
+            <span className="eyebrow">Protected videos</span>
+            <h3>VdoCipher ready</h3>
+            <p className="muted">For paid lessons, set <code>videoProvider: "vdocipher"</code> and add the uploaded video ID as <code>videoId</code> in <code>lib/content.js</code>. Then add <code>VDOCIPHER_API_SECRET</code> in Vercel.</p>
           </div>
           <div className="card">
             <span className="eyebrow">Payments</span>
@@ -44,6 +44,17 @@ export default function ResourcesPage() {
             <p className="muted">Add <code>STRIPE_SECRET_KEY</code> and each <code>STRIPE_PRICE_...</code> variable in Vercel. Without them, demo checkout is used.</p>
           </div>
         </div>
+
+        <div className="card" style={{ marginTop: 28 }}>
+          <span className="eyebrow">Protected video checklist</span>
+          <h3>How to make a lesson use VdoCipher</h3>
+          <p className="muted">Upload the video in VdoCipher, copy the video ID, then edit the lesson object:</p>
+          <pre className="code-block">{`videoProvider: "vdocipher",
+videoId: "YOUR_VDOCIPHER_VIDEO_ID",
+videoUrl: ""`}</pre>
+          <p className="muted">The lesson page calls <code>/api/protected-video</code>, which creates a temporary OTP from your server and embeds the VdoCipher encrypted player. Demo access is allowed while <code>DEMO_VIDEO_ACCESS_ENABLED=true</code>. In real production, connect Supabase Auth and enrollments, then set <code>DEMO_VIDEO_ACCESS_ENABLED=false</code>.</p>
+        </div>
+
       </section>
     </>
   );

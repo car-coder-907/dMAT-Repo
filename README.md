@@ -2,6 +2,8 @@
 
 A Vercel-ready Next.js learning platform for dMAT course preparation.
 
+This version includes a VdoCipher-ready protected video flow.
+
 ## What is included
 
 - Home page
@@ -9,7 +11,7 @@ A Vercel-ready Next.js learning platform for dMAT course preparation.
 - Course pages
 - Course detail pages with modules
 - Lesson library
-- Lesson detail pages with video embeds
+- Lesson detail pages with embedded and protected video support
 - Free preview lessons
 - Paid/locked lesson UI
 - Demo login with browser localStorage
@@ -23,8 +25,11 @@ A Vercel-ready Next.js learning platform for dMAT course preparation.
 - Resources page
 - `.env.example`
 - Optional Supabase database schema
+- Protected video API route for VdoCipher OTP playback
 
-The app runs without credentials in demo mode. Stripe and Supabase can be connected later for production.
+The app runs without credentials in demo mode. Stripe, Supabase, and VdoCipher can be connected later for production.
+
+---
 
 ## 1. Run locally
 
@@ -39,7 +44,9 @@ Open:
 http://localhost:3000
 ```
 
-## 2. Test the flow locally
+---
+
+## 2. Test the demo flow locally
 
 1. Open `/login`.
 2. Create a demo account.
@@ -52,7 +59,9 @@ http://localhost:3000
 9. If Stripe keys are not configured, the app uses demo checkout and unlocks the course locally.
 10. Open `/dashboard` to see your unlocked course and progress.
 
-## 3. Replace videos
+---
+
+## 3. Add normal embed videos
 
 Open:
 
@@ -60,17 +69,84 @@ Open:
 lib/content.js
 ```
 
-Each lesson has:
+For YouTube/Vimeo/unprotected preview videos, use:
 
 ```js
+videoProvider: "embed",
 videoUrl: "https://www.youtube.com/embed/YOUR_VIDEO_ID"
 ```
 
-Replace it with your own embed URL.
+For a small demo MP4 stored in `public/videos`, use:
 
-For paid course videos, do not upload videos directly to Vercel. Use a video host like Vimeo, VdoCipher, Bunny Stream, Mux, or Cloudflare Stream.
+```js
+videoProvider: "embed",
+videoUrl: "/videos/intro.mp4"
+```
 
-## 4. Edit courses, modules, lessons, prices
+Do not upload real paid course videos directly to GitHub/Vercel. Use protected hosting.
+
+---
+
+## 4. Add protected VdoCipher videos
+
+### Step A: Upload video to VdoCipher
+
+1. Create/login to VdoCipher.
+2. Upload your course video.
+3. Copy the VdoCipher video ID from the video dashboard.
+
+### Step B: Edit lesson data
+
+In `lib/content.js`, edit the lesson object:
+
+```js
+videoProvider: "vdocipher",
+videoId: "YOUR_VDOCIPHER_VIDEO_ID",
+videoUrl: ""
+```
+
+The lesson page will call this server route:
+
+```text
+/api/protected-video
+```
+
+That route checks access, asks VdoCipher for a temporary OTP/playbackInfo pair, and returns the iframe URL to the frontend.
+
+### Step C: Add Vercel environment variables
+
+In Vercel → Project → Settings → Environment Variables, add:
+
+```text
+VDOCIPHER_API_SECRET=your_vdocipher_api_secret
+VDOCIPHER_OTP_TTL_SECONDS=300
+VDOCIPHER_WATERMARK_ENABLED=true
+DEMO_VIDEO_ACCESS_ENABLED=true
+```
+
+Keep `DEMO_VIDEO_ACCESS_ENABLED=true` only while testing the current demo login/localStorage flow.
+
+For real production, connect Supabase Auth + enrollments and set:
+
+```text
+DEMO_VIDEO_ACCESS_ENABLED=false
+```
+
+### Why Supabase is needed for real protection
+
+The current login is demo-only and stored in the browser. Browser localStorage cannot securely prove payment to a server. Real paid video access must be checked on the server with real auth and database enrollments.
+
+Production flow should be:
+
+1. Student signs in with Supabase Auth.
+2. Student buys course through Stripe Checkout.
+3. Stripe webhook receives `checkout.session.completed`.
+4. Webhook inserts an active row into Supabase `enrollments`.
+5. `/api/protected-video` verifies the Supabase session and enrollment before requesting VdoCipher OTP.
+
+---
+
+## 5. Edit courses, modules, lessons, prices
 
 All content is currently in:
 
@@ -82,11 +158,13 @@ Important objects:
 
 - `site`: website name, email, WhatsApp, domain
 - `courseMap`: courses, modules, pricing, Stripe price env keys
-- `lessons`: lesson pages and video URLs
+- `lessons`: lesson pages and video URLs/IDs
 - `practiceSets`: quiz questions
 - `officialResources`: official external video links
 
-## 5. Stripe setup
+---
+
+## 6. Stripe setup
 
 The checkout API route is:
 
@@ -121,7 +199,9 @@ Local testing:
 
 Without `STRIPE_SECRET_KEY` and price IDs, demo checkout is used.
 
-## 6. Supabase production upgrade
+---
+
+## 7. Supabase production upgrade
 
 This MVP uses demo localStorage login so you can test quickly. For production, connect Supabase Auth and store real data in Supabase.
 
@@ -138,26 +218,27 @@ Recommended production tables:
 - `lesson_progress`
 - `quiz_attempts`
 
-Production unlock flow:
+Set these environment variables:
 
-1. Student signs in with Supabase Auth.
-2. Student buys course through Stripe Checkout.
-3. Stripe webhook receives `checkout.session.completed`.
-4. Webhook inserts an active row into `enrollments`.
-5. Lesson pages check Supabase enrollment before showing paid videos.
+```text
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+```
 
-## 7. Deploy to Vercel
+---
+
+## 8. Deploy to Vercel
 
 ### Option A: GitHub + Vercel dashboard
 
-1. Create a new GitHub repository.
-2. Upload/push this project folder.
-3. Go to Vercel.
-4. Click **Add New Project**.
-5. Import your GitHub repository.
-6. Framework should be detected as **Next.js**.
-7. Add environment variables.
-8. Click **Deploy**.
+1. Commit/push this project folder to GitHub.
+2. Go to Vercel.
+3. Click **Add New Project**.
+4. Import your GitHub repository.
+5. Framework should be detected as **Next.js**.
+6. Add environment variables.
+7. Click **Deploy**.
 
 ### Option B: Vercel CLI
 
@@ -168,7 +249,9 @@ vercel
 vercel --prod
 ```
 
-## 8. Environment variables on Vercel
+---
+
+## 9. Environment variables on Vercel
 
 In Vercel:
 
@@ -190,7 +273,9 @@ or your Vercel URL while testing:
 NEXT_PUBLIC_SITE_URL=https://your-project.vercel.app
 ```
 
-## 9. Add a custom domain
+---
+
+## 10. Add a custom domain
 
 In Vercel:
 
@@ -199,18 +284,8 @@ In Vercel:
 3. Add your domain.
 4. Follow the DNS instructions shown by Vercel.
 
-## 10. Important production notes
+---
 
-- Demo login is not secure enough for paid users.
-- Demo payment unlock is only for testing.
-- Real paid access should be stored in Supabase or another database.
-- Paid videos should use a secure video platform with domain restrictions, signed URLs, DRM if needed, and watermarking.
-- No website can fully stop screen recording. Use watermarking and protected video delivery to reduce piracy.
+## Security note
 
-## Useful commands
-
-```bash
-npm run dev
-npm run build
-npm run start
-```
+Protected streaming reduces casual piracy and link sharing, but no website can guarantee 100% prevention of screen recording. Use DRM, temporary tokens, domain restriction, and user-specific watermarking together.

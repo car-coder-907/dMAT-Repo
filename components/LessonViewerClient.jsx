@@ -1,6 +1,6 @@
 "use client";
 
-import VideoPlayer from "./VideoPlayer";
+import ProtectedVideoPlayer from "./ProtectedVideoPlayer";
 import LessonActions from "./LessonActions";
 import { useAuth } from "./AuthProvider";
 
@@ -11,7 +11,7 @@ export default function LessonViewerClient({ lesson, courseTitle }) {
   return (
     <>
       {unlocked ? (
-        <VideoPlayer url={lesson.videoUrl} title={lesson.title} />
+        <ProtectedVideoPlayer lesson={lesson} unlocked={unlocked} />
       ) : (
         <div className="video-placeholder locked-video">
           <strong>Locked paid video</strong>

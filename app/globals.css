@@ -877,3 +877,37 @@ button:disabled {
     grid-column: auto;
   }
 }
+
+.html-video-player {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 1.25rem;
+  background: #050816;
+}
+
+.video-security-note {
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.protected-video-state {
+  min-height: 280px;
+}
+
+.error-state {
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.code-block {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  overflow-x: auto;
+  background: rgba(15, 23, 42, 0.92);
+  color: #e5e7eb;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
