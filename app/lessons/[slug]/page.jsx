@@ -7,13 +7,15 @@ export function generateStaticParams() {
   return lessons.map((lesson) => ({ slug: lesson.slug }));
 }
 
-export function generateMetadata({ params }) {
-  const lesson = lessonMap[params.slug];
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const lesson = lessonMap[slug];
   return { title: `${lesson?.title || "Lesson"} | dMAT Prep Hub` };
 }
 
-export default function LessonDetailPage({ params }) {
-  const lesson = lessonMap[params.slug];
+export default async function LessonDetailPage({ params }) {
+  const { slug } = await params;
+  const lesson = lessonMap[slug];
 
   if (!lesson) {
     return (

@@ -8,13 +8,15 @@ export function generateStaticParams() {
   return courses.map((course) => ({ slug: course.slug }));
 }
 
-export function generateMetadata({ params }) {
-  const course = courseMap[params.slug];
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const course = courseMap[slug];
   return { title: `${course?.title || "Course"} | dMAT Prep Hub` };
 }
 
-export default function CourseDetailPage({ params }) {
-  const course = courseMap[params.slug];
+export default async function CourseDetailPage({ params }) {
+  const { slug } = await params;
+  const course = courseMap[slug];
 
   if (!course) {
     return (
